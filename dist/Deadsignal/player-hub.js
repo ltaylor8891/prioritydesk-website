@@ -16,7 +16,7 @@ function render(){
   if(!profile.friends.length){const p=document.createElement('p');p.textContent='Add friends by their username. Accepted friends can see when you are online.';list.append(p);}
   for(const request of profile.requests){const row=document.createElement('div'),label=document.createElement('span');label.textContent=request.name+(request.incoming?' · FRIEND REQUEST':' · REQUEST SENT');row.append(label);if(request.incoming)row.append(button('ACCEPT',async()=>{profile=await api('friends',{action:'accept',id:request.id});}),button('DECLINE',async()=>{profile=await api('friends',{action:'decline',id:request.id});}));else row.append(button('CANCEL',async()=>{profile=await api('friends',{action:'remove',id:request.id});}));list.append(row);}
   const q=profile.queue,waiting=q.state==='waiting';$('queue-find').hidden=waiting||q.state==='ready';$('queue-cancel').hidden=q.state==='idle';$('queue-mode').disabled=q.state!=='idle';
-  $('queue-status').textContent=waiting?`${q.count} / ${q.required} PLAYERS · WAITING FOR A FULL LOBBY`:q.state==='ready'?'LOBBY FILLED · JOINING MATCH…':'Eight players · automatic teams · no bots · Camp Paper';
+  $('queue-status').textContent=waiting?`${q.count} / ${q.required} PLAYERS - BOTS FILL IN ${Math.max(0,Math.ceil((q.botsAt-Date.now())/1000))}s`:q.state==='ready'?'MATCH READY - JOINING...':'Eight slots - automatic teams - bots fill after 30 seconds - Camp Paper';
   if(q.state==='ready'&&!joining){joining=true;window.dispatchEvent(new CustomEvent('dead-signal-match',{detail:q}));}
   if(q.state==='idle')joining=false;
 }
@@ -30,6 +30,7 @@ $('queue-find').onclick=()=>perform(async()=>{profile=await api('queue',{mode:$(
 $('queue-cancel').onclick=()=>perform(async()=>{profile=await api('queue',{cancel:true});joining=false;});
 addEventListener('dead-signal-match-error',e=>{joining=true;message(e.detail);$('queue-status').textContent='Could not enter the match. Cancel and queue again.';});
 async function refresh(){if(busy||!$('server-address').value)return;try{const current=endpoint();if(server&&server!==current){profile=null;joining=false;}server=current;profile=await api('profile');render();}catch(e){if(e.status===401){profile=null;render();}else if(!$('online-panel').hidden)message('Account server unavailable. Check the server connection.');}}
+setInterval(()=>{if(profile?.queue.state==='waiting'&&!busy){render();void refresh();}},1000);
 setInterval(refresh,10000);setTimeout(refresh,1200);
 document.getElementById('online').addEventListener('click',refresh);
 

@@ -19,7 +19,7 @@ import {createPointerLock} from './pointer-lock.js';
 import {createMatch,tickMatch,fireMatchWeapon,flagCounts,MODES,CAPTURE_SECONDS,FFA_COLORS,MATCH_RULES,TEAM_NAMES,TEAM_COLORS} from './team-match.js?v=season-1';
 import {INPUT_DT,moveFromInput} from './network-motion.js?v=season-1';
 import {NetworkGame} from './network-client.js?v=season-1';
-import {cancelQueue,createPlayTicket} from './player-hub.js?v=cinema-1';
+import {cancelQueue,createPlayTicket} from './player-hub.js?v=queue-bots-1';
 const bootStage=async(progress,message)=>{window.dispatchEvent(new CustomEvent('dead-signal-boot',{detail:{progress,message}}));await new Promise(resolve=>setTimeout(resolve,0));};
 await bootStage(30,'Preparing the renderer…');
 const $=id=>document.getElementById(id),canvas=$('world'),gl=canvas.getContext('webgl',{antialias:true,alpha:false});
